@@ -1,70 +1,174 @@
-# Getting Started with Create React App
+# Eat-N-Split
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React app for splitting bills with friends.
 
-## Available Scripts
+The app allows users to add friends, select a friend, enter a bill value, choose who paid, and automatically update the balance between the user and the selected friend.
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- Display a list of friends
+- Show each friend's current balance
+- Add a new friend with a name and avatar image
+- Select or close a friend
+- Split a bill with the selected friend
+- Choose who paid the bill
+- Automatically calculate each person's share
+- Update the balance after splitting the bill
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Tech Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- React
+- JavaScript
+- CSS
+- Create React App
 
-### `npm test`
+## What I Practiced
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+This project focuses on React state management and component communication.
 
-### `npm run build`
+I practiced:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Managing state with `useState`
+- Passing data with props
+- Passing callback functions to child components
+- Controlled form inputs
+- Conditional rendering
+- Derived state
+- Updating arrays immutably
+- Lifting state up
+- Handling form submission
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## How The App Works
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The app starts with an initial list of friends.
 
-### `npm run eject`
+Each friend has:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- `id`
+- `name`
+- `image`
+- `balance`
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The `balance` value controls the message shown in the UI.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```txt
+balance > 0  => the friend owes you money
+balance < 0  => you owe the friend money
+balance === 0 => both are even
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Main Components
 
-## Learn More
+### App
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+`App` is the main parent component.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+It stores the important state:
 
-### Code Splitting
+- `friends`
+- `showAddFriend`
+- `selectedFriend`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+It also contains the main functions that update the app.
 
-### Analyzing the Bundle Size
+### Button
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+`Button` is a reusable component.
 
-### Making a Progressive Web App
+It receives:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- `children`
+- `onClick`
 
-### Advanced Configuration
+This keeps the button style consistent across the app.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### FriendsList
 
-### Deployment
+`FriendsList` receives the friends array and renders one `Friend` component for each friend.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Friend
 
-### `npm run build` fails to minify
+`Friend` displays one friend.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+It shows:
+
+- image
+- name
+- balance message
+- select / close button
+
+### FormAddFriend
+
+`FormAddFriend` is used to add a new friend.
+
+It uses controlled inputs for:
+
+- friend name
+- image URL
+
+When the form is submitted, it creates a new friend object and sends it to `App`.
+
+### FormSplitBill
+
+`FormSplitBill` is used to split a bill with the selected friend.
+
+It manages:
+
+- bill value
+- user's paid amount
+- who paid the bill
+
+The friend's expense is calculated from the bill value and the user's expense.
+
+## Important Logic
+
+### Adding a Friend
+
+A new friend is added by creating a new object and updating the friends array immutably.
+
+```js
+setFriends((friends) => [...friends, friend]);
+```
+
+This creates a new array instead of changing the old one directly.
+
+### Selecting a Friend
+
+When a friend is selected, the split bill form appears.
+
+If the same friend is clicked again, the selected friend is cleared.
+
+This allows the user to open and close the split form.
+
+### Splitting a Bill
+
+When the user submits the split bill form, the app calculates how the balance should change.
+
+If the user paid the bill, the friend owes the user their share.
+
+If the friend paid the bill, the user owes the friend their share.
+
+```txt
+If you paid:
+friend balance increases by the friend's expense
+
+If the friend paid:
+friend balance decreases by your expense
+```
+
+Example:
+
+```txt
+Bill value: 50
+Your expense: 40
+Friend's expense: 10
+Who paid: You
+
+The friend owes you 10.
+```
+
+## Project Status
+
+Completed as part of my React learning path.
+
+The project focuses on state management, forms, props, and updating data in React.
